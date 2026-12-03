@@ -1,0 +1,7 @@
+# Code owners for Verified Interviews. GitHub uses the last matching line.
+# Octet (Benjamin) reviews everything by default: location checks, Google, sessions, data, server setup, dependencies,
+# and lib/ui.mjs, which renders every page inside the server process, next to its secrets.
+*               @btf8000
+
+# Static front end (CSS, images, the landing page): no code owner, so it can be merged without Octet's review.
+/public/

@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- The landing page. Plain HTML: edit freely. Served at / . Styles: /static/app.css; put images and video in public/ and
+     link them as /static/<name>. Sign-up and sign-in live at /signin. --><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verified Interviews: know where your candidate is</title>
+<link rel="stylesheet" href="/static/fonts.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20aria-hidden%3D%22true%22%3E%3Cpath%20d%3D%22M12%202.5%204%205.5v6.2c0%204.9%203.4%208.5%208%209.8%204.6-1.3%208-4.9%208-9.8V5.5l-8-3Z%22%20fill%3D%22%232f5bff%22%2F%3E%3Cpath%20d%3D%22m8.5%2012.2%202.4%202.4%204.8-5%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+<link rel="stylesheet" href="/static/app.css"></head><body><header class="top"><div class="wrap">
+        <a class="logo" href="/"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5 4 5.5v6.2c0 4.9 3.4 8.5 8 9.8 4.6-1.3 8-4.9 8-9.8V5.5l-8-3Z" fill="var(--brand)"/><path d="m8.5 12.2 2.4 2.4 4.8-5" stroke="var(--brand-ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Verified Interviews <small class="hide-sm">by Octet</small></span></a>
+        
+        <div class="spacer"></div>
+        <a class="btn ghost sm" href="/signin">Sign in</a><a class="btn sm hide-sm" href="/signin">Get your booking link</a>
+      </div></header><main class="wrap">
+      <section class="hero">
+        <div>
+          <span class="eyebrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-6.1 7-11.5A7 7 0 0 0 5 9.5C5 14.9 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg> Location-verified interviews</span>
+          <h1>Know where your candidate is before they join.</h1>
+          <p class="lead">A booking link like Calendly, for the interviews that matter. When the candidate joins, Octet checks their phone and their computer. Only joins from the countries you allow get into the call, and you see if a VPN was flagged.</p>
+          <div class="cta"><a class="btn lg" href="/signin">Get your booking link</a><a class="btn lg ghost" href="#how">How it works</a></div>
+          <p class="small faint" style="margin-top:14px">Free while in beta. Works with Google Calendar and Google Meet.</p>
+        </div>
+        <div class="card pad" role="img" aria-label="Example: a candidate verified on phone and computer, who joined the call 7 seconds after the check">
+          <div style="display:flex;gap:12px;align-items:center;margin-bottom:18px"><span class="avatar">JL</span><div><b>Jordan Lee</b><div class="small muted">Engineering interview · Tue 10:00 AM</div></div><span class="spacer"></span><span class="pill ok"><span class="dot"></span>Verified</span></div>
+          <ul class="tl">
+            <li><span class="ic ok"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg></span><b>Phone checked</b><div class="small muted">United States · 94% · no VPN</div><div class="small faint"><time>9:58:12 AM</time></div></li>
+            <li><span class="ic ok"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg></span><b>Computer checked</b><div class="small muted">United States · 92% · no VPN</div><div class="small faint"><time>9:58:12 AM</time></div></li>
+            <li><span class="ic brand"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg></span><b>Joined the Meet call</b><div class="small muted">7 seconds after the check</div><div class="small faint"><time>9:58:19 AM</time></div></li>
+          </ul>
+        </div>
+      </section>
+      <section id="how">
+        <h2 style="font-size:26px">How it works</h2>
+        <div class="how">
+          <div class="card"><div class="n">1 · YOU</div><h3>Share your booking link</h3><p class="muted small" style="margin:0">Sign up with Google, set your hours and which countries can join. Candidates pick a time and get a normal Google Calendar invite.</p></div>
+          <div class="card"><div class="n">2 · CANDIDATE</div><h3>Scan, and they're in</h3><p class="muted small" style="margin:0">At interview time they click Join and scan a QR code with their phone. Octet checks both devices in seconds; if they pass, the computer goes straight into the Google Meet call.</p></div>
+          <div class="card"><div class="n">3 · YOU</div><h3>See the proof</h3><p class="muted small" style="margin:0">Where each device was, whether a VPN was detected, and when they joined relative to the check. You're notified when a check fails.</p></div>
+        </div>
+      </section>
+      <section>
+        <h2 style="font-size:26px">Hard to get around</h2>
+        <div class="why"><div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><div><b>Both devices are checked</b><p class="muted small" style="margin:2px 0 0">Octet checks the candidate's phone and the computer joining the call. A computer kept in the US while its user is abroad doesn't match the phone.</p></div></div><div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><div><b>VPNs and proxies are caught</b><p class="muted small" style="margin:2px 0 0">Octet flags masked connections. A US VPN from abroad is refused, not waved through.</p></div></div><div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><div><b>The check is the way in</b><p class="muted small" style="margin:2px 0 0">The Meet room only exists once someone passes, and its link only comes from a passing check. There's no link in the invite to forward.</p></div></div><div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><div><b>Signed proof for every join</b><p class="muted small" style="margin:2px 0 0">Each check keeps the verdicts Octet signed, verifiable against Octet's published keys, next to when the candidate actually joined the call.</p></div></div></div>
+        <p class="small faint">A location check, not identity verification. Octet's verdicts are country-level.</p>
+      </section>
+    </main><footer class="foot"><div class="wrap"><span>Verified Interviews · a demo of <a href="https://octetproof.com" rel="noopener">Octet</a> location checks</span>
+  <span class="spacer"></span><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div></footer><script>
+const fmtOpts = { full: { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }, time: { hour: 'numeric', minute: '2-digit', second: '2-digit' },
+  date: { weekday: 'long', month: 'long', day: 'numeric' }, day: { day: 'numeric' }, mon: { month: 'short' } };
+for (const e of document.querySelectorAll('[data-iso]')) e.textContent = new Date(e.dataset.iso).toLocaleString([], fmtOpts[e.dataset.fmt || 'full']);</script></body></html>

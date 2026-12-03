@@ -1,0 +1,16 @@
+{
+  "name": "verified-interviews",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "MOCK_OCTET=1 node --watch-path=lib --watch-path=server.mjs server.mjs"
+  },
+  "dependencies": {
+    "qrcode": "1.5.4"
+  }
+}

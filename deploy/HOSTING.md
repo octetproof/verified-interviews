@@ -1,0 +1,110 @@
+# Hosting Verified Interviews
+
+What the team hosting it (Octet) sets up, and how. Everything runs on one small server. No secrets are ever sent to
+anyone: they're typed into the server's terminal or pasted into the Octet and Google consoles.
+
+## Who owns what
+
+| Part | Owner | What it means |
+| --- | --- | --- |
+| The code repository | Octet (e.g. `octetproof/verified-interviews`), with the front-end owner as a collaborator | The front-end owner opens pull requests; Octet reviews and merges. `.github/CODEOWNERS` can let the front-end owner approve front-end-only changes alone. |
+| Front end: look, landing page, page wording and layout, images, video | Front-end owner | `public/` (merged without review) and `lib/ui.mjs` (Octet reviews: it runs inside the server). See `FRONTEND.md`. Merged changes go live by themselves. |
+| Back end: location checks, Google, sessions, data | Octet reviews | `server.mjs` and `lib/`. |
+| The server, domain and DNS | Octet | Rented and paid for by Octet; only Octet has a login. |
+| Octet licence, edge certificate, signing key, read token | Octet | Entered on the server by someone at Octet. |
+| Google Cloud project, Google's review | Octet | A company-owned project (under Octet's Google Workspace, if it has one). Its client secret stays on the server. |
+| Privacy policy and terms | Octet (legal sign-off) | The pages are in `lib/ui.mjs`; wording changes go through a pull request. |
+| Candidates' and recruiters' data | Octet | `/var/lib/verified-interviews/data.json` on the server, plus backups. |
+
+## Deploying from Octet's repository
+
+Run setup with the repository's address:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/<org>/verified-interviews/main/deploy/setup.sh \
+  | sudo REPO_URL=https://github.com/<org>/verified-interviews.git bash -s -- interviews.<domain>
+```
+
+For a private repository, use its SSH address instead (`REPO_URL=git@github.com:<org>/verified-interviews.git`) and run
+the downloaded script from a copy rather than the raw URL (raw URLs of private repos need a login): setup makes a
+read-only deploy key, prints it, and waits while it's added under the repository's Settings > Deploy keys.
+
+The server then follows `main`: every merge goes live within about two minutes, with a compile check and an automatic
+rollback if the new version doesn't start (`sudo verified-interviews deploys` shows the history). To deploy only by
+hand instead, run setup with `AUTO_UPDATE=0` and use `sudo verified-interviews update`.
+
+## What you need
+
+| What | Details | Cost |
+| --- | --- | --- |
+| A server | Ubuntu 24.04, 2 GB RAM, public IPv4, US region (e.g. Hetzner CX22, DigitalOcean basic). Firewall: inbound TCP 22, 80, 443, 8443 | ~$5–12/month |
+| Two DNS records | `A interviews.<domain>` and `A edge.interviews.<domain>`, both → the server's IP. No CDN or proxy in front (Octet's edge must see visitors' real connections) | Free |
+| Octet Browser licence | Its portal is used for the edge certificate, signing key, read token and allowed origin | Existing |
+| A Google Cloud project | Owned by the company (not a person): Calendar API, Meet REST API, sign-in. See below | Free |
+| The code | This repository must be public, or fork it into your own GitHub and set `REPO_URL` when running setup | Free |
+
+## Steps
+
+1. **DNS:** A records (and AAAA, if the server has IPv6) for `interviews.<domain>` and `edge.interviews.<domain>`, pointing
+   at the server. Wait until `dig +short interviews.<domain>` shows its IP.
+2. **Octet's settings on the server** (Octet does this; nobody else sees them):
+   - `/etc/verified-interviews/edge.env`: `OCTET_URL=https://geo.octetproof.com`, `LICENSE=...`,
+     `ALLOWED_ORIGIN=https://interviews.<domain>`, `PORT=8443`
+   - `/etc/verified-interviews/app.env`: `OCTET_READ_TOKEN`, `LFA_ISSUER`, `LFA_CLIENT_ID`, `LFA_CLIENT_SECRET`,
+     `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Each LFA login uses the `any-country` policy with `octet_country` set
+     to the computer's country (`LFA_POLICY_ID` overrides the policy). The app checks the token response's signed
+     `octet_location_result` (decision allow, policy any-country, geofence = that country, our nonce). setup.sh adds `LFA_USER_KEY` to its own
+     app.config.env: it keys each candidate's stable LFA user id, so never change it.
+3. **Install** (from a copy of `deploy/setup.sh` on the server): `sudo bash setup.sh interviews.<domain>`.
+   It installs Node.js, Caddy (HTTPS that renews itself), Octet's edge v1.10.0 (checksum-verified), the app, and
+   services that restart on failure, on boot, and when new code is merged. For the private repo it prints a read-only
+   deploy key and waits while it's added under the repo's Settings > Deploy keys. Re-running it is safe.
+4. **The edge's certificate and signing key, with Octet** (`sudo verified-interviews octet` lists the steps):
+   1. `sudo verified-interviews octet csr <licence ID>`: send Octet the certificate request.
+   2. `sudo verified-interviews octet cert`: paste the certificate Octet sends back.
+   3. `sudo verified-interviews octet key`: creates `EDGE_SIGNING_KEY` in edge.env, starts the edge, prints the kid
+      and public key to send Octet. Ping Octet first: their challenge lasts 30 minutes.
+   4. `sudo verified-interviews octet prove <challenge>`: send Octet the line it prints.
+   5. `sudo verified-interviews octet check`: done when it says Octet accepts the edge.
+5. **Google Cloud** (Octet's project): Calendar API and Meet REST API enabled; Google Auth Platform External and
+   published, homepage `https://interviews.<domain>/`, privacy `/privacy`, terms `/terms`; a Web application client
+   with redirect URI `https://interviews.<domain>/auth/google/callback`. Its ID and secret go in app.env.
+6. **LFA** (Octet's client): redirect URI `https://interviews.<domain>/auth/lfa/callback`.
+7. **Check:** `sudo verified-interviews status` lists anything missing. Then sign in at `https://interviews.<domain>`,
+   set up a booking link, and book and join from a laptop and a phone with the Octet Location app.
+
+Later: merged commits go live by themselves; `sudo verified-interviews update` also re-runs setup;
+`status`, `logs`, `deploys`, `restart`.
+
+## Google's review (to open sign-up to everyone)
+
+The app asks for calendar and Meet permissions, which Google treats as sensitive.
+
+- **Published but not yet reviewed:** any Google account can sign up, but sees a "Google hasn't verified this app"
+  screen (Advanced → continue), and Google caps it at 100 users until review.
+- **Testing** (not published): only listed test users, and their sign-ins expire after 7 days. Fine for a team demo.
+- **Google Workspace alternative:** if only people in your own Workspace organization will use it, choose **Internal**
+  audience: no review, no warning, no cap, no expiry.
+- **Review** (removes the warning and the cap): in Google Auth Platform → Verification Center, submit with
+  - the domain verified in Google Search Console,
+  - homepage and privacy policy on that domain (the app serves both; have legal review `/privacy` and `/terms`),
+  - a short screen recording: sign-in with Google, the consent screen, then each permission in use (an event appears
+    in Google Calendar after a booking; free/busy hides busy times; a Meet room is created when a candidate passes; the
+    interview page shows who joined),
+  - one line per scope, for example:
+    - `calendar.events`: creates the interview event in the recruiter's calendar so Google sends the candidate the
+      invite, and deletes it when the interview is cancelled.
+    - `calendar.freebusy`: reads the recruiter's busy times so the booking page only offers free slots.
+    - `meetings.space.created`: creates the interview's Meet room when the candidate passes the location check, and
+      reads who joined it and when, to show the recruiter join time versus check time.
+
+  Sensitive-scope reviews typically take days to a few weeks.
+
+## Data and operations
+
+- Data: `/var/lib/verified-interviews/data.json` (recruiters, bookings, Octet's signed verdicts, Google refresh
+  tokens). Back it up; keep it private. Config and secrets: `/etc/verified-interviews/` and `/etc/octet-edge/`.
+- Each join costs Octet verdicts (one for the phone, one for the computer). The app rate-limits joins and bookings per
+  address.
+- The edge runs as its own user, without a proxy in front of it, on port 8443 with the edge hostname's certificate
+  (copied from Caddy twice a day; it restarts when the certificate changes).

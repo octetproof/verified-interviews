@@ -53,7 +53,17 @@ command -v apt-get >/dev/null || die "this script expects Ubuntu or Debian"
 say "1/6 Packages"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-apt-get install -y -qq curl git openssh-client openssl ca-certificates xz-utils dnsutils caddy >/dev/null
+apt-get install -y -qq curl git openssh-client openssl ca-certificates xz-utils dnsutils gnupg >/dev/null
+# Caddy from Caddy's own repository (caddyserver.com/docs/install), not the distribution's, which can be years old.
+# Recent builds use hybrid post-quantum key exchange (X25519MLKEM768) for HTTPS by default.
+if [ ! -f /etc/apt/sources.list.d/caddy-stable.list ]; then
+  curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | gpg --dearmor --yes -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
+  curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' >/etc/apt/sources.list.d/caddy-stable.list
+  chmod o+r /usr/share/keyrings/caddy-stable-archive-keyring.gpg /etc/apt/sources.list.d/caddy-stable.list
+  apt-get update -qq
+fi
+apt-get install -y -qq -o Dpkg::Options::=--force-confold caddy >/dev/null
+echo "Caddy $(caddy version | cut -d' ' -f1)"
 if ! command -v node >/dev/null || [ "$(node -p 'process.versions.node.split(".")[0]')" -lt "$NODE_MAJOR" ]; then
   case "$(uname -m)" in x86_64) ARCH=x64 ;; aarch64) ARCH=arm64 ;; *) die "unsupported CPU $(uname -m)" ;; esac
   TMP=$(mktemp -d)

@@ -6,7 +6,9 @@
 //
 //   Locally: ./local.sh (see README). On a server: deploy/setup.sh.
 //   Env: PORT, PUBLIC_URL, OCTET_EDGE_URL, OCTET_READ_TOKEN, COLLECTOR_DIR, DATA_FILE, GOOGLE_CLIENT_FILE,
-//        GOOGLE_REDIRECT_URI, SESSION_SECRET, HOSTED=1 (public server), MOCK_OCTET=1 (rehearsal), EDGE_PROXY=1 (tunnel)
+//        GOOGLE_REDIRECT_URI, SESSION_SECRET, HOSTED=1 (public server), MOCK_OCTET=1 (rehearsal), EDGE_PROXY=1 (tunnel),
+//        CSP_ENFORCE=1 (enforce the Content-Security-Policy; otherwise report only)
+import { randomBytes } from 'node:crypto';
 import { createReadStream, readFileSync, statSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { createServer } from 'node:http';
@@ -30,6 +32,40 @@ if (!MOCK && !EDGE) throw new Error('OCTET_EDGE_URL is not set (or run with MOCK
 // EDGE_PROXY=1: browsers reach Octet's edge through this app at /edge, so one tunnel address serves both (local only).
 const EDGE_PROXY = Boolean(env.EDGE_PROXY);
 const EDGE_FOR_BROWSERS = EDGE_PROXY ? `${PUBLIC_URL}/edge` : EDGE;
+
+// Content-Security-Policy for every page. Scripts run only from this site or with the page's nonce. Octet's collector
+// talks to the edge (https and wss) and runs a worker from a blob. CSP_ENFORCE=1 enforces it; otherwise browsers only
+// report what it would block, to /csp-report, which logs it (journalctl -u verified-interviews | grep csp:).
+const CSP_ENFORCE = env.CSP_ENFORCE === '1';
+const edgeOrigins = (() => {
+  if (!EDGE_FOR_BROWSERS || EDGE_PROXY) return '';
+  const o = new URL(EDGE_FOR_BROWSERS).origin;
+  return ` ${o} ${o.replace(/^http/, 'ws')}`;
+})();
+const cspFor = (nonce) =>
+  [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}'`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https://*.googleusercontent.com",
+    "font-src 'self'",
+    `connect-src 'self'${edgeOrigins}`,
+    "worker-src 'self' blob:",
+    "media-src 'self'",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+    'report-uri /csp-report',
+  ].join('; ');
+/** A page with its CSP: a fresh nonce on its inline scripts and in the header. */
+const withCsp = (html) => {
+  const nonce = randomBytes(16).toString('base64');
+  return {
+    body: String(html).replaceAll('__CSP_NONCE__', nonce),
+    headers: { [CSP_ENFORCE ? 'content-security-policy' : 'content-security-policy-report-only']: cspFor(nonce) },
+  };
+};
 const octet = MOCK ? mockOctet() : realOctet(env.OCTET_READ_TOKEN);
 const collector = MOCK ? null : readFileSync(`${env.COLLECTOR_DIR}/octet-collector.js`);
 const sri = MOCK ? null : readFileSync(`${env.COLLECTOR_DIR}/octet-collector.js.sri`, 'utf8').trim();
@@ -159,6 +195,11 @@ async function check(visit, attempt) {
 // ---------------------------------------------------------------- HTTP
 
 const send = (res, status, body, type = 'text/html; charset=utf-8', extra = {}) => {
+  if (type.startsWith('text/html')) {
+    const page = withCsp(body);
+    body = page.body;
+    extra = { ...page.headers, ...extra };
+  }
   res.writeHead(status, {
     'content-type': type,
     'cache-control': 'no-store',
@@ -295,7 +336,12 @@ async function handle(req, res) {
   if (path.startsWith('/app') && !me) return redirect(res, `/signin?next=${encodeURIComponent(path)}`);
 
   if (req.method === 'GET' || req.method === 'HEAD') {
-    if (path === '/' && serveStatic(req, res, 'index.html')) return;
+    if (path === '/') {
+      // The landing page is a static file; its inline scripts get this response's nonce.
+      try {
+        return send(res, 200, readFileSync(join(PUBLIC, 'index.html'), 'utf8').replace(/<script(?=[\s>])/g, '<script nonce="__CSP_NONCE__"'), 'text/html; charset=utf-8', { 'cache-control': 'no-cache' });
+      } catch {}
+    }
     if (path.startsWith('/static/') && serveStatic(req, res, decodeURIComponent(path.slice('/static/'.length)))) return;
     if (path === '/privacy') return send(res, 200, ui.privacyPage(site));
     if (path === '/terms') return send(res, 200, ui.termsPage(site));
@@ -445,6 +491,18 @@ async function handle(req, res) {
     }
   }
 
+  if (req.method === 'POST' && path === '/csp-report') {
+    // Browsers send these without an Origin we can rely on, so they come before the check below. Logged, never stored.
+    if (limited(req, 'csp', 60)) return send(res, 204, '', 'text/plain');
+    let raw = '';
+    for await (const c of req) if ((raw += c).length > 1e4) break;
+    try {
+      const r = JSON.parse(raw)['csp-report'] ?? {};
+      const page = (() => { try { return new URL(r['document-uri']).pathname.replace(/\/[\w-]{12,}/g, '/…'); } catch { return '?'; } })();
+      console.log(`csp: ${r['effective-directive'] ?? r['violated-directive'] ?? '?'} blocked ${String(r['blocked-uri'] ?? '?').slice(0, 120)} on ${page}`);
+    } catch {}
+    return send(res, 204, '', 'text/plain');
+  }
   if (req.method === 'POST') {
     if (!fromOwnPage(req)) return send(res, 403, ui.messagePage('Not allowed', 'This form came from another site. Go back to the app and try again.', site));
     if (path === '/auth/local') {

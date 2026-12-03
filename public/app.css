@@ -176,3 +176,9 @@ input,select{border-radius:2px;background:#15130f}.prefix{border-radius:2px}
 .big{border-radius:2px}
 .g-btn{background:#fff;color:#1f1f1f;filter:none;font-family:Inter,sans-serif;text-transform:none;letter-spacing:0;font-size:15px}
 .mock,pre.raw{border-radius:2px}
+/* Octet brand: logotype in the header (white on the dark stage, --logo-md), and the signed moment on a passing check. */
+.octet-logo{height:22px;width:auto;display:block}
+.logo-div{width:1px;height:20px;background:rgba(255,255,255,.16);flex:none}
+.sig{display:block;width:100%;height:96px;margin:0 auto 14px}
+.sig-by{font-family:var(--mono-f);text-transform:uppercase;letter-spacing:.18em;font-size:10.5px;color:#a0b80a;margin:4px 0 10px}
+@media(max-width:600px){.octet-logo{height:14px}.logo-div{height:14px}}

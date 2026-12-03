@@ -25,7 +25,9 @@ licensed only under Octet's own agreements or a separate written agreement with 
 4. Octet's names and brand: "Octet", "Octet Browser", "Octet Location" and "LFA", and Octet's
    logos, typefaces and other brand assets. The MIT License grants no trademark rights. You
    may say that your software works with Octet, but you may not use Octet's names or logos in
-   a way that suggests your software is made, endorsed or certified by Octet.
+   a way that suggests your software is made, endorsed or certified by Octet. This includes the
+   Octet logotype and icon files in public/brand/: they are here so this app can carry Octet's
+   brand, not under the MIT License.
 
 If you run this software, you are responsible for your own licence with Octet, your own
 Google Cloud project and credentials, and your own compliance with the terms of both.

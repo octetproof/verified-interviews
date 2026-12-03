@@ -141,6 +141,7 @@ function recordCheck(visit, { phone, laptop, result, tokens }) {
   }
   store.save();
   visit.result = result;
+  visit.country = result.pass ? phone?.country ?? laptop?.country : undefined;
   visit.state = result.pass ? 'pass' : 'fail';
   console.log(`check ${b.id} (${visit.mode}): ${result.pass ? 'PASS' : `FAIL ${result.reason}`} phone=${phone?.country}/${phone?.alarm}${phone?.method === 'lfa' ? '/lfa' : ''} computer=${laptop?.country}/${laptop?.alarm}`);
   return result;
@@ -370,7 +371,7 @@ async function handle(req, res) {
       const b = store.booking((x) => x.token === p[2]);
       if (!b) return notFound(res, 'This join link is not valid.');
       const done = visits.get(q.get('visit') ?? '');
-      const outcome = done && done.bookingId === b.id && ['pass', 'fail'].includes(done.state) ? { pass: done.state === 'pass', detail: done.result?.detail } : null;
+      const outcome = done && done.bookingId === b.id && ['pass', 'fail'].includes(done.state) ? { pass: done.state === 'pass', detail: done.result?.detail, country: done.country, visit: done.id } : null;
       return send(res, 200, ui.joinPage({ b, r: ownerOf(b), mode: p[1] === 'j' ? 'join' : 'test', edge: EDGE_FOR_BROWSERS, collectorTag, site, outcome, app: needsApp(ownerOf(b)) }));
     }
     if ((p = m(/^\/p\/([\w-]+)\/([\w-]+)$/))) {
@@ -390,7 +391,7 @@ async function handle(req, res) {
       if (!v) return json(res, { state: 'fail', detail: 'This page expired. Reload it.' });
       // Scanned but the phone never finished (page closed, no signal): back to showing a fresh code.
       if (v.state === 'scanned' && Date.now() - v.scannedAt > QR_SECONDS * 1000) v.state = 'waiting';
-      return json(res, { state: v.state, detail: v.result?.detail });
+      return json(res, { state: v.state, detail: v.result?.detail, country: v.country });
     }
     if (path === '/auth/lfa/callback') {
       const l = lfaLogins.get(q.get('state') ?? '');
@@ -434,12 +435,7 @@ async function handle(req, res) {
       const r = ownerOf(b);
       const result = evaluate(phone, l.laptop, r.policy);
       recordCheck(v, { phone, laptop: l.laptop, result, tokens: { phone: out.result, phoneIdToken: out.idToken, phoneAssertion: out.assertion, laptop: l.laptop?.token ?? null } });
-      if (result.pass && v.mode === 'join') {
-        b.room ??= await google.for(r).createRoom(b);
-        (b.joins ??= []).push({ at: new Date().toISOString() });
-        store.save();
-        return redirect(res, b.room.url);
-      }
+      // Back to the join page either way: on a pass it shows the signed moment, then goes into the call (/go).
       return redirect(res, back);
     }
     if ((p = m(/^\/meet\/([\w-]+)$/))) {

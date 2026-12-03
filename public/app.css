@@ -140,14 +140,16 @@ body{font-family:var(--body-f);background:#12100e;
 h1,h2,.hero h1{font-family:var(--display-f);font-weight:400;letter-spacing:-.025em}.hero h1{font-size:clamp(40px,6vw,72px);line-height:1}
 .f,.how .n,.kv dt,.stat .small,.dow,.datebox span,.eyebrow,.nav a,footer.foot,.pill,.seg label{font-family:var(--mono-f);text-transform:uppercase;letter-spacing:.18em;font-size:10.5px}
 .f,.kv dt,.stat .small,.how .n{color:var(--ink-3);font-weight:500}
-button,.btn{border-radius:2px;font-family:var(--mono-f);text-transform:uppercase;letter-spacing:.16em;font-size:11px;font-weight:500;background:linear-gradient(90deg,#e44d43 0%,#f9cf80 100%);color:#12100e}
-button:hover,.btn:hover{background:linear-gradient(90deg,#e44d43 0%,#f9cf80 100%);filter:brightness(1.08)}
+button,.btn{border-radius:2px;font-family:var(--mono-f);text-transform:uppercase;letter-spacing:.16em;font-size:11px;font-weight:500;background:linear-gradient(90deg,#645139 0%,#5ca6cd 100%);color:#f5f1ea}
+button:hover,.btn:hover{background:linear-gradient(90deg,#645139 0%,#5ca6cd 100%);filter:brightness(.92)}
+/* Light text on the surface gradient: a faint shadow keeps it readable over the light blue end */
+button:not(.ghost):not(.danger):not(.link),.btn:not(.ghost),.days7 button.sel,.days7 button.avail:hover,.times button:hover,.steps li.now .n{text-shadow:0 1px 2px rgba(18,16,14,.55)}
 .btn.sm,button.sm,.btn.lg,button.lg{border-radius:2px}
 .btn.ghost,button.ghost{background:transparent;color:var(--ink);border-color:var(--line);filter:none}.btn.ghost:hover,button.ghost:hover{background:var(--surface-2)}
 button.danger{background:transparent;color:var(--bad);border-color:rgba(240,122,110,.35)}
 .days7 button,.times button,.month button,.themepick button,.seg button{background:transparent}
 .card{border-radius:2px;position:relative;overflow:visible}
-.card::before{content:"";position:absolute;left:24px;top:-1px;width:54px;height:3px;background:linear-gradient(90deg,#e44d43 0%,#f9cf80 100%)}
+.card::before{content:"";position:absolute;left:24px;top:-1px;width:54px;height:3px;background:linear-gradient(90deg,#645139 0%,#5ca6cd 100%)}
 .card.book::before,.card.join::before{background:linear-gradient(90deg,#645139 0%,#5ca6cd 100%)}
 .how .card:nth-child(2)::before{background:linear-gradient(90deg,#645139 0%,#5ca6cd 100%)}.how .card:nth-child(3)::before{background:linear-gradient(90deg,#a0b80a 0%,#4e5d02 100%)}
 .stats .card:nth-child(2)::before{background:linear-gradient(90deg,#a0b80a 0%,#4e5d02 100%)}.stats .card:nth-child(3)::before{background:linear-gradient(90deg,#e18ea3 0%,#cf2f1e 100%)}
@@ -158,15 +160,15 @@ input,select{border-radius:2px;background:#15130f}.prefix{border-radius:2px}
 .top{background:rgba(18,16,14,.86)}.logo{font-family:var(--display-f);font-weight:400;font-size:18px;letter-spacing:-.01em}
 .logo svg path:first-child{fill:#f9cf80}.logo svg path:last-child{stroke:#12100e}
 .nav a{border-radius:2px}.nav a.on{background:transparent;color:var(--ink);box-shadow:inset 0 -2px 0 #f9cf80}
-.eyebrow{background:transparent;color:var(--ink-2);padding:0;gap:12px}.eyebrow svg{display:none}.eyebrow::before{content:"";width:44px;height:2px;background:linear-gradient(90deg,#e44d43 0%,#f9cf80 100%)}
+.eyebrow{background:transparent;color:var(--ink-2);padding:0;gap:12px}.eyebrow svg{display:none}.eyebrow::before{content:"";width:44px;height:2px;background:linear-gradient(90deg,#645139 0%,#5ca6cd 100%)}
 .banner{border-radius:2px}
 .tl .ic{border-radius:2px;border-color:var(--surface)}
 .datebox{border-radius:2px}
 .seg,.seg label,.chips label{border-radius:2px}
 .days7 button{border-radius:2px}.days7 button.avail{background:rgba(249,207,128,.10);color:#f9cf80}
-.days7 button.avail:hover,.days7 button.sel{background:linear-gradient(90deg,#e44d43 0%,#f9cf80 100%);color:#12100e}
-.times button{border-radius:2px;color:#f9cf80;border-color:rgba(249,207,128,.4)}.times button:hover{background:linear-gradient(90deg,#e44d43 0%,#f9cf80 100%);color:#12100e}
-.steps .n{border-radius:2px;font-family:var(--mono-f)}.steps li.now .n{background:linear-gradient(90deg,#e44d43 0%,#f9cf80 100%);color:#12100e}
+.days7 button.avail:hover,.days7 button.sel{background:linear-gradient(90deg,#645139 0%,#5ca6cd 100%);color:#f5f1ea}
+.times button{border-radius:2px;color:#f9cf80;border-color:rgba(249,207,128,.4)}.times button:hover{background:linear-gradient(90deg,#645139 0%,#5ca6cd 100%);color:#f5f1ea}
+.steps .n{border-radius:2px;font-family:var(--mono-f)}.steps li.now .n{background:linear-gradient(90deg,#645139 0%,#5ca6cd 100%);color:#f5f1ea}
 .join .right{background:#15130f}.qr{border-radius:2px}.ring rect{stroke:#f9cf80}
 .big{border-radius:2px}
 .g-btn{background:#fff;color:#1f1f1f;filter:none;font-family:Inter,sans-serif;text-transform:none;letter-spacing:0;font-size:15px}

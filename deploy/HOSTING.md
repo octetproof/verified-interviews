@@ -90,8 +90,8 @@ The app asks for calendar and Meet permissions, which Google treats as sensitive
   - homepage and privacy policy on that domain (the app serves both; have legal review `/privacy` and `/terms`),
   - a demo video (below), uploaded to YouTube as **Unlisted**, its link in the YouTube link field,
   - one line per scope, for example:
-    - `calendar.events`: creates the interview event in the recruiter's calendar so Google sends the candidate the
-      invite, and deletes it when the interview is cancelled.
+    - `calendar.events.owned`: creates the interview event in the recruiter's own calendar so Google sends the
+      candidate the invite, and deletes it when the interview is cancelled. It can't touch calendars shared with them.
     - `calendar.freebusy`: reads the recruiter's busy times so the booking page only offers free slots.
     - `meetings.space.created`: creates the interview's Meet room when the candidate passes the location check, and
       reads who joined it and when, to show the recruiter join time versus check time.
@@ -104,7 +104,9 @@ Google's checklist: the full sign-in and consent flow in English, the app's name
 OAuth client ID in the address bar of the consent screen, and each sensitive permission shown doing its job. Record it
 on the live app with the Google account of a test user. You need a second browser window (the candidate) and a phone.
 
-Before recording, put an event in the recruiter's Google Calendar during working hours this week.
+Before recording: put an event in the recruiter's Google Calendar during working hours this week, and remove
+Verified Interviews from the recruiter's Google account (myaccount.google.com/connections) and sign out of the app.
+If the app still has access, Google skips the consent screen and the video can't be used.
 
 1. **Sign in.** Open `https://interviews.<domain>`, click **Get your booking link**, then **Continue with Google**.
    On Google's consent screen, stop and show three things: the app name (Verified Interviews), the `client_id=` part of
@@ -112,14 +114,14 @@ Before recording, put an event in the recruiter's Google Calendar during working
    bottom left must say English. Allow everything.
 2. **Free/busy (`calendar.freebusy`).** Create the booking link, open it, and show that the time of the calendar event
    is not offered.
-3. **Calendar event (`calendar.events`).** In the second window, book a time as the candidate. Switch to Google
+3. **Calendar event (`calendar.events.owned`).** In the second window, book a time as the candidate. Switch to Google
    Calendar and show the new event, with the join link in it.
 4. **Meet room (`meetings.space.created`).** On the interview's page, click **Let them join now**. As the candidate,
    open the join link, scan the QR code with the phone, pass the check, and land in the Meet call, which is created
    at that moment.
 5. **Who joined (`meetings.space.created`).** Back on the interview's page, show the proof timeline with the Meet join
    times Google reports.
-6. **Cancel (`calendar.events`).** Cancel the interview and show the event gone from Google Calendar.
+6. **Cancel (`calendar.events.owned`).** Cancel the interview and show the event gone from Google Calendar.
 
 Three or four minutes is enough. A caption or a spoken line naming the permission at each step speeds up the review.
 

@@ -34,7 +34,8 @@ const EDGE_PROXY = Boolean(env.EDGE_PROXY);
 const EDGE_FOR_BROWSERS = EDGE_PROXY ? `${PUBLIC_URL}/edge` : EDGE;
 
 // Content-Security-Policy for every page. Scripts run only from this site or with the page's nonce. Octet's collector
-// talks to the edge (https and wss) and runs a worker from a blob. CSP_ENFORCE=1 enforces it; otherwise browsers only
+// talks to the edge (https and wss), times round trips to Octet's regional servers (lon1, a.chs1, … under
+// octetproof.com; the collector picks them, so the list can grow) and runs a worker from a blob. CSP_ENFORCE=1 enforces it; otherwise browsers only
 // report what it would block, to /csp-report, which logs it (journalctl -u verified-interviews | grep csp:).
 const CSP_ENFORCE = env.CSP_ENFORCE === '1';
 const edgeOrigins = (() => {
@@ -49,7 +50,7 @@ const cspFor = (nonce) =>
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https://*.googleusercontent.com",
     "font-src 'self'",
-    `connect-src 'self'${edgeOrigins}`,
+    `connect-src 'self'${edgeOrigins} https://*.octetproof.com`,
     "worker-src 'self' blob:",
     "media-src 'self'",
     "object-src 'none'",

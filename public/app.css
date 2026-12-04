@@ -168,6 +168,10 @@ input,select{border-radius:2px;background:#15130f}.prefix{border-radius:2px}
 .tl .ic{border-radius:2px;border-color:var(--surface)}
 .datebox{border-radius:2px}
 .seg,.seg label,.chips label{border-radius:2px}
+/* Allow or block: the chosen side is marked, and blocked countries read as blocked */
+.seg label:has(input:checked){color:var(--brand);box-shadow:inset 0 -2px 0 var(--brand)}
+.cpick.block .cchip{color:var(--bad);border-color:var(--bad);background:var(--bad-soft)}
+#csum{color:var(--ink-2)}
 .days7 button{border-radius:2px}.days7 button.avail{background:var(--brand-soft);color:var(--brand)}
 .days7 button.avail:hover,.days7 button.sel{background:linear-gradient(90deg,#645139 0%,#5ca6cd 100%);color:#f5f1ea}
 .times button{border-radius:2px;color:var(--brand);border-color:rgba(92,166,205,.45)}.times button:hover{background:linear-gradient(90deg,#645139 0%,#5ca6cd 100%);color:#f5f1ea}

@@ -69,12 +69,30 @@ See [`deploy/HOSTING.md`](deploy/HOSTING.md): one server, two DNS records, then
   between the check and the actual join.
 - Octet's verdicts are country-level: regions such as Crimea can't be told apart from the rest of a country.
 
+## Reuse the check in your own app
+
+The location check is three small pieces. Copy them into your applicant tracking system, scheduling tool or
+interview platform:
+
+- [`lib/octet.mjs`](lib/octet.mjs) asks Octet for each device's verdict and checks Octet's signature on it.
+- [`lib/rules.mjs`](lib/rules.mjs) decides whether a join passes: both devices in the same country, that country
+  allowed, and enough confidence.
+- `joinPage` and `phonePage` in [`lib/ui.mjs`](lib/ui.mjs) show the QR code and run Octet's script on the computer
+  and the phone.
+
 ## Files
 
-`server.mjs` routes and the join logic · `lib/rules.mjs` pass/fail · `lib/octet.mjs` Octet (and the rehearsal
-stand-in) · `lib/google.mjs` Google sign-in, Calendar, Meet (and stand-ins) · `lib/auth.mjs` sessions ·
-`lib/slots.mjs` free times · `lib/store.mjs` storage · `lib/ui.mjs` pages · `public/` landing page, CSS, assets · `deploy/` server setup ·
-`scripts/verify-checks.mjs` re-verify saved Octet verdicts.
+- `server.mjs`: routes and the join flow
+- `lib/rules.mjs`: pass or fail
+- `lib/octet.mjs`: Octet verdicts and signatures, plus the rehearsal stand-in
+- `lib/google.mjs`: Google sign-in, Calendar and Meet, plus stand-ins
+- `lib/auth.mjs`: sessions
+- `lib/slots.mjs`: free times
+- `lib/store.mjs`: storage
+- `lib/ui.mjs`: every page
+- `public/`: home page, CSS, fonts
+- `deploy/`: server setup
+- `scripts/verify-checks.mjs`: re-verifies saved Octet verdicts
 
 ## Licence
 

@@ -13,7 +13,10 @@ const data = JSON.parse(readFileSync(file, 'utf8'));
 const n = Number(process.argv[2] ?? 5);
 
 const keys = [];
-for (const url of [`${OCTET}/.well-known/browser-verdict-jwks.json`, `${OCTET}/.well-known/browser-verdict-jwks-archive.json`]) {
+for (const url of [
+  `${OCTET}/.well-known/browser-verdict-jwks.json`,
+  `${OCTET}/.well-known/browser-verdict-jwks-archive.json`,
+]) {
   try {
     const res = await fetch(url);
     if (res.ok) keys.push(...(await res.json()).keys);
@@ -33,15 +36,20 @@ function check(token) {
   const header = JSON.parse(Buffer.from(h, 'base64url'));
   const claims = JSON.parse(Buffer.from(c, 'base64url'));
   const jwk = keys.find((k) => k.kid === header.kid);
-  if (!jwk) return { ok: false, why: `signed with key "${header.kid}", which is not one of Octet's published keys`, claims };
+  if (!jwk)
+    return { ok: false, why: `signed with key "${header.kid}", which is not one of Octet's published keys`, claims };
   const key = createPublicKey({ key: jwk, format: 'jwk' });
   const data = Buffer.from(`${h}.${c}`);
   const sig = Buffer.from(s, 'base64url');
   // Octet signed verdicts with Ed25519 until 19 Oct 2026, ES256 since.
-  const ok = key.asymmetricKeyType === 'ed25519' ? verify(null, data, key, sig) : verify('sha256', data, { key, dsaEncoding: 'ieee-p1363' }, sig);
+  const ok =
+    key.asymmetricKeyType === 'ed25519'
+      ? verify(null, data, key, sig)
+      : verify('sha256', data, { key, dsaEncoding: 'ieee-p1363' }, sig);
   if (!ok) return { ok, why: "signature does not match Octet's key", claims };
   const { octet_not_before: nb, octet_not_after: na } = jwk;
-  if ((nb && claims.iat < nb - 300) || (na && claims.iat > na + 300)) return { ok: false, why: `signed outside key "${header.kid}"'s dates`, claims };
+  if ((nb && claims.iat < nb - 300) || (na && claims.iat > na + 300))
+    return { ok: false, why: `signed outside key "${header.kid}"'s dates`, claims };
   return { ok, header, claims };
 }
 
@@ -52,7 +60,9 @@ const checks = data.bookings
 if (!checks.length) console.log('No checks recorded yet.');
 let real = 0;
 for (const c of checks) {
-  console.log(`\n${new Date(c.at).toLocaleString()}  ${c.name}  ${c.mode === 'test' ? '(setup test)' : '(join)'}  → ${c.pass ? 'PASSED' : `FAILED: ${c.detail}`}`);
+  console.log(
+    `\n${new Date(c.at).toLocaleString()}  ${c.name}  ${c.mode === 'test' ? '(setup test)' : '(join)'}  → ${c.pass ? 'PASSED' : `FAILED: ${c.detail}`}`,
+  );
   for (const device of ['phone', 'laptop']) {
     const r = check(c.tokens?.[device]);
     const label = device === 'phone' ? 'Phone   ' : 'Computer';

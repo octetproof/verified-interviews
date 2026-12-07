@@ -276,7 +276,7 @@ echo "updating \$old -> \$new"
 rollback() { echo "rolling back: \$1"; git reset --quiet --hard "\$old"; (cd $APP && $NPM_CI); systemctl restart verified-interviews; exit 1; }
 git reset --quiet --hard "\$new"
 (cd $APP && $NPM_CI) || rollback "npm ci failed"
-for f in $APP/server.mjs $APP/lib/*.mjs; do node --check "\$f" || rollback "\$f does not compile"; done
+for f in $APP/server.mjs $APP/lib/*.mjs $APP/lib/*/*.mjs; do node --check "\$f" || rollback "\$f does not compile"; done
 systemctl restart verified-interviews
 for i in \$(seq 1 20); do curl -fsS -o /dev/null http://127.0.0.1:3001/signin && { echo "live: \$new"; exit 0; }; sleep 1; done
 rollback "the app did not answer after the update"

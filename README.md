@@ -55,7 +55,7 @@ connection.
 ## Change the front end
 
 See [`FRONTEND.md`](FRONTEND.md): the look is `public/app.css`, the landing page is `public/index.html`, the other
-pages are `lib/ui.mjs`. `./local.sh dev` runs it with no Octet or Google and reloads as you edit.
+pages are in `lib/ui/`. `./local.sh dev` runs it with no Octet or Google and reloads as you edit.
 
 ## Host it
 
@@ -77,22 +77,23 @@ interview platform:
 - [`lib/octet.mjs`](lib/octet.mjs) asks Octet for each device's verdict and checks Octet's signature on it.
 - [`lib/rules.mjs`](lib/rules.mjs) decides whether a join passes: both devices in the same country, that country
   allowed, and enough confidence.
-- `joinPage` and `phonePage` in [`lib/ui.mjs`](lib/ui.mjs) show the QR code and run Octet's script on the computer
+- `joinPage` and `phonePage` in [`lib/ui/candidate.mjs`](lib/ui/candidate.mjs) show the QR code and run Octet's script on the computer
   and the phone.
 
 ## Files
 
-- `server.mjs`: routes and the join flow
+- `server.mjs`: settings, and which part of the app answers each request
+- `lib/routes/`: the requests, by area (`public`, `recruiter`, `candidate`, `api`)
 - `lib/rules.mjs`: pass or fail
 - `lib/octet.mjs`: Octet verdicts and signatures, plus the rehearsal stand-in
+- `lib/joins.mjs`: join attempts and recording each check
 - `lib/google.mjs`: Google sign-in, Calendar and Meet, plus stand-ins
-- `lib/auth.mjs`: sessions
-- `lib/slots.mjs`: free times
-- `lib/store.mjs`: storage
-- `lib/ui.mjs`: every page
+- `lib/ui/`: every page, by who sees it (`public`, `recruiter`, `candidate`, `standins`, and the shared `layout`)
+- `lib/http.mjs`, `lib/auth.mjs`, `lib/slots.mjs`, `lib/store.mjs`: responses, sessions, free times, storage
 - `public/`: home page, CSS, fonts
 - `deploy/`: server setup
 - `scripts/verify-checks.mjs`: re-verifies saved Octet verdicts
+- `test/`: `npm test`. `npm run format` keeps the code formatted.
 
 ## Licence
 

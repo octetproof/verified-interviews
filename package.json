@@ -8,7 +8,10 @@
   },
   "scripts": {
     "start": "node server.mjs",
-    "dev": "MOCK_OCTET=1 node --watch-path=lib --watch-path=server.mjs server.mjs"
+    "dev": "MOCK_OCTET=1 node --watch-path=lib --watch-path=server.mjs server.mjs",
+    "test": "node --test",
+    "format": "npx prettier@3.10.2 --write server.mjs lib scripts test",
+    "format:check": "npx prettier@3.10.2 --check server.mjs lib scripts test"
   },
   "dependencies": {
     "qrcode": "1.5.4"

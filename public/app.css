@@ -201,3 +201,6 @@ input,select{border-radius:2px;background:#15130f}.prefix{border-radius:2px}
 .flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.items-start{align-items:flex-start}.justify-center{justify-content:center}.grow240{flex:1;min-width:240px}
 .bar{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}.split{align-items:start;grid-template-columns:1fr 1.25fr}
 .inset{text-align:left;background:var(--surface-2);box-shadow:none;margin:20px 0}.mailbody{white-space:pre-wrap;font:inherit;font-size:14px;margin:8px 0 0}
+.logo{white-space:nowrap}@media (max-width:600px){.actions{flex-direction:column-reverse}.actions button{width:100%}}
+.btn,button{white-space:nowrap}
+@media (max-width:440px){.logo{font-size:15px;gap:7px}.top .wrap .btn.sm{padding:6px 8px;letter-spacing:.1em}}

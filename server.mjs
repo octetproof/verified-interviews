@@ -37,7 +37,9 @@ const EDGE_FOR_BROWSERS = EDGE_PROXY ? `${PUBLIC_URL}/edge` : EDGE;
 const octet = MOCK ? mockOctet() : realOctet(env.OCTET_READ_TOKEN);
 const collector = MOCK ? null : readFileSync(`${env.COLLECTOR_DIR}/octet-collector.js`);
 const sri = MOCK ? null : readFileSync(`${env.COLLECTOR_DIR}/octet-collector.js.sri`, 'utf8').trim();
-const collectorTag = MOCK ? '' : `<script src="/octet-collector.js" integrity="${ui.esc(sri)}" crossorigin="anonymous"></script>`;
+const collectorTag = MOCK
+  ? ''
+  : `<script src="/octet-collector.js" integrity="${ui.esc(sri)}" crossorigin="anonymous"></script>`;
 const store = openStore(env.DATA_FILE ?? new URL('./.local/data.json', import.meta.url).pathname);
 // Google's OAuth client: GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET, or the JSON file downloaded from Google Cloud.
 const GOOGLE_CLIENT =
@@ -48,15 +50,29 @@ const GOOGLE_CLIENT =
       : null;
 // Locally, Google sign-in always comes back to localhost: Google only accepts redirect addresses registered in advance,
 // and a tunnel's address changes every run.
-const google = googleApp({ store, publicUrl: PUBLIC_URL, client: GOOGLE_CLIENT, redirectUri: env.GOOGLE_REDIRECT_URI ?? `http://localhost:${PORT}/auth/google/callback` });
+const google = googleApp({
+  store,
+  publicUrl: PUBLIC_URL,
+  client: GOOGLE_CLIENT,
+  redirectUri: env.GOOGLE_REDIRECT_URI ?? `http://localhost:${PORT}/auth/google/callback`,
+});
 const auth = sessions(env.SESSION_SECRET || store.data.secret, { secure: HOSTED });
 // Without Google (local rehearsals), recruiters sign in with just a name and email. Never on a public server.
 const LOCAL_SIGNIN = !HOSTED && (!google.configured || Boolean(env.DEV_LOGIN));
 // The phone check is Octet Browser on the phone (scan a QR code, no app). Recruiters can also require Octet LFA, the
 // Octet Location app (hardware-attested), when its client is configured: needsApp(recruiter).
 // The candidate id key: LFA_USER_KEY on a server (setup.sh), else the session secret (local runs keep it in data.json).
-const LFA = lfaFromEnv({ ...env, LFA_USER_KEY: env.LFA_USER_KEY || env.SESSION_SECRET || store.data.secret }, PUBLIC_URL);
-const site = { hosted: HOSTED, mock: MOCK, googleSignIn: google.configured, localSignIn: LOCAL_SIGNIN, lfa: Boolean(LFA) };
+const LFA = lfaFromEnv(
+  { ...env, LFA_USER_KEY: env.LFA_USER_KEY || env.SESSION_SECRET || store.data.secret },
+  PUBLIC_URL,
+);
+const site = {
+  hosted: HOSTED,
+  mock: MOCK,
+  googleSignIn: google.configured,
+  localSignIn: LOCAL_SIGNIN,
+  lfa: Boolean(LFA),
+};
 /** This recruiter's interviews need the Octet Location app (LFA) for the phone check. */
 const needsApp = (r) => Boolean(LFA && r?.requireApp);
 
@@ -68,10 +84,15 @@ function purgeOld() {
   const before = { bookings: store.data.bookings.length, outbox: store.data.outbox.length };
   store.data.bookings = store.data.bookings.filter((b) => Date.parse(b.end) >= cutoff);
   store.data.outbox = store.data.outbox.filter((m) => Date.parse(m.at) >= cutoff);
-  const gone = { bookings: before.bookings - store.data.bookings.length, outbox: before.outbox - store.data.outbox.length };
+  const gone = {
+    bookings: before.bookings - store.data.bookings.length,
+    outbox: before.outbox - store.data.outbox.length,
+  };
   if (gone.bookings || gone.outbox) {
     store.save();
-    console.log(`retention: deleted ${gone.bookings} bookings and ${gone.outbox} outbox messages older than ${RETENTION_DAYS} days`);
+    console.log(
+      `retention: deleted ${gone.bookings} bookings and ${gone.outbox} outbox messages older than ${RETENTION_DAYS} days`,
+    );
   }
 }
 purgeOld();
@@ -83,7 +104,23 @@ const { send, json, redirect, notFound, proxyToEdge, fromOwnPage } = web;
 const ctx = {
   ...web,
   ...joins({ store, octet, google, PUBLIC_URL }),
-  ...{ store, google, auth, octet, ui, site, LFA, needsApp, PUBLIC_URL, EDGE_FOR_BROWSERS, collector, collectorTag, ZONES, LOCAL_SIGNIN, MOCK },
+  ...{
+    store,
+    google,
+    auth,
+    octet,
+    ui,
+    site,
+    LFA,
+    needsApp,
+    PUBLIC_URL,
+    EDGE_FOR_BROWSERS,
+    collector,
+    collectorTag,
+    ZONES,
+    LOCAL_SIGNIN,
+    MOCK,
+  },
 };
 // Each area answers the requests it knows and returns true. The first that does wins.
 const areas = [publicRoutes(ctx), recruiterRoutes(ctx), candidateRoutes(ctx), apiRoutes(ctx)];
@@ -106,7 +143,11 @@ async function handle(req, res) {
   const post = req.method === 'POST';
   // Forms and API calls only from this app's own pages. CSP reports come without a usable Origin, so they're exempt.
   if (post && path !== '/csp-report' && !fromOwnPage(req)) {
-    return send(res, 403, ui.messagePage('Not allowed', 'This form came from another site. Go back to the app and try again.', site));
+    return send(
+      res,
+      403,
+      ui.messagePage('Not allowed', 'This form came from another site. Go back to the app and try again.', site),
+    );
   }
   for (const area of areas) if (await area({ req, res, path, q, me, m, get, post })) return;
   notFound(res);
@@ -117,4 +158,8 @@ createServer((req, res) =>
     console.error(err);
     if (!res.headersSent) json(res, { error: 'Something went wrong. Try again.' }, 500);
   }),
-).listen(PORT, () => console.log(`Verified Interviews on ${PUBLIC_URL}${MOCK ? ' (MOCK OCTET)' : ''}${HOSTED ? ' (hosted)' : ''}${LFA ? ', Octet LFA available to recruiters' : ''}`));
+).listen(PORT, () =>
+  console.log(
+    `Verified Interviews on ${PUBLIC_URL}${MOCK ? ' (MOCK OCTET)' : ''}${HOSTED ? ' (hosted)' : ''}${LFA ? ', Octet LFA available to recruiters' : ''}`,
+  ),
+);

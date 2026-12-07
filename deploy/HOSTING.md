@@ -8,12 +8,12 @@ anyone: they're typed into the server's terminal or pasted into the Octet and Go
 | Part | Owner | What it means |
 | --- | --- | --- |
 | The code repository | Octet (e.g. `octetproof/verified-interviews`), with the front-end owner as a collaborator | The front-end owner opens pull requests; Octet reviews and merges. `.github/CODEOWNERS` can let the front-end owner approve front-end-only changes alone. |
-| Front end: look, landing page, page wording and layout, images, video | Front-end owner | `public/` (merged without review) and `lib/ui.mjs` (Octet reviews: it runs inside the server). See `FRONTEND.md`. Merged changes go live by themselves. |
+| Front end: look, landing page, page wording and layout, images, video | Front-end owner | `public/` (merged without review) and `lib/ui/` (Octet reviews: it runs inside the server). See `FRONTEND.md`. Merged changes go live by themselves. |
 | Back end: location checks, Google, sessions, data | Octet reviews | `server.mjs` and `lib/`. |
 | The server, domain and DNS | Octet | Rented and paid for by Octet; only Octet has a login. |
 | Octet licence, edge certificate, signing key, read token | Octet | Entered on the server by someone at Octet. |
 | Google Cloud project, Google's review | Octet | A company-owned project (under Octet's Google Workspace, if it has one). Its client secret stays on the server. |
-| Privacy policy and terms | Octet (legal sign-off) | The pages are in `lib/ui.mjs`; wording changes go through a pull request. |
+| Privacy policy and terms | Octet (legal sign-off) | The pages are in `lib/ui/`; wording changes go through a pull request. |
 | Candidates' and recruiters' data | Octet | `/var/lib/verified-interviews/data.json` on the server, plus backups. |
 
 ## Deploying from Octet's repository

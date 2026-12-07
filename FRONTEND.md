@@ -7,7 +7,7 @@ Everything people see lives in two places. Neither needs Octet, a licence or Goo
 | The look (colours, type, spacing, buttons, cards) | `public/app.css` | Plain CSS. The top half is the layout; the bottom half ("Night") is the dark Octet-style theme that sets colours and fonts. |
 | The landing page | `public/index.html` | Plain HTML, served at `/`. Rewrite it freely. Keep links to `/signin` for sign-up. |
 | Images, video, fonts, icons | `public/` | Anything in `public/` is served at `/static/<name>`, e.g. `public/launch.mp4` → `/static/launch.mp4`. Video seeking works (Safari too). |
-| Every other page (sign-in, settings, dashboard, booking, join, phone, interview page, privacy, terms) | `lib/ui.mjs` | One function per page, returning HTML. The words, layout and classes are all here; the logic that decides what to show is passed in. |
+| Every other page (sign-in, settings, dashboard, booking, join, phone, interview page, privacy, terms) | `lib/ui/` | One function per page, returning HTML. The words, layout and classes are all here; the logic that decides what to show is passed in. |
 
 ## Work on it locally
 
@@ -18,7 +18,7 @@ cd verified-interviews
 
 Open http://localhost:3001. This is rehearsal mode (no Octet, no Google): sign in with any name and email, book, and
 join, using the link under the QR code for the phone step and the "pretend" menus to test refusals. Changes to
-`public/` show on reload; changes to `lib/ui.mjs` restart the app by themselves (reload after a second).
+`public/` show on reload; changes to `lib/ui/` restart the app by themselves (reload after a second).
 `./local.sh stop` stops it.
 
 To see a page on a phone-sized screen, use your browser's device toolbar (Chrome: View > Developer > Developer

@@ -192,3 +192,4 @@ input,select{border-radius:2px;background:#15130f}.prefix{border-radius:2px}
 .flow .down{color:var(--ink-3);font-size:16px;line-height:1}.flow .yes::before{background:var(--ok)}.flow .no::before{background:var(--bad)}
 @media (prefers-reduced-motion:no-preference){.flow.js>*{opacity:0;transform:translateY(8px);transition:opacity .5s ease,transform .5s ease}.flow.js.go>*{opacity:1;transform:none}
 .flow.js.go>:nth-child(2){transition-delay:.6s}.flow.js.go>:nth-child(3){transition-delay:.9s}.flow.js.go>:nth-child(4){transition-delay:1.5s}.flow.js.go>:nth-child(5){transition-delay:1.8s}.flow.js.go>:nth-child(6){transition-delay:2.4s}.flow.js.go>:nth-child(7){transition-delay:2.7s}}
+#build .card{display:flex;flex-direction:column}#build .card p{flex:1}#build .card .btn{margin-top:20px;align-self:flex-start}

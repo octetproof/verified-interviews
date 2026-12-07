@@ -80,8 +80,6 @@ stand-in) · `lib/google.mjs` Google sign-in, Calendar, Meet (and stand-ins) · 
 
 The code in this repository is MIT-licensed, copyright Understone, Inc. (d/b/a Octet). See [LICENSE](LICENSE).
 
-The MIT licence covers this repository's files only. Octet Browser (the collector and edge that `deploy/setup.sh`
-downloads), Octet's other software, its APIs and hosted services, and the Octet name and brand are not covered. They
-are licensed only under Octet's own agreements, starting with the
-[Octet Browser licence agreement](https://octetproof.com/terms/browser/). To run this with real Octet checks you need
-your own licence from Octet. See [NOTICE](NOTICE) for the full list.
+The location checks run on Octet, which anyone can use. Start with the [Octet docs](https://octetproof.com/docs/).
+Octet's own software and services come under [Octet's terms](https://octetproof.com/terms/browser/), not the MIT
+licence. [NOTICE](NOTICE) lists exactly what that covers.

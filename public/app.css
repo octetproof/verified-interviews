@@ -193,3 +193,16 @@ input,select{border-radius:2px;background:#15130f}.prefix{border-radius:2px}
 @media (prefers-reduced-motion:no-preference){.flow.js>*{opacity:0;transform:translateY(8px);transition:opacity .5s ease,transform .5s ease}.flow.js.go>*{opacity:1;transform:none}
 .flow.js.go>:nth-child(2){transition-delay:.6s}.flow.js.go>:nth-child(3){transition-delay:.9s}.flow.js.go>:nth-child(4){transition-delay:1.5s}.flow.js.go>:nth-child(5){transition-delay:1.8s}.flow.js.go>:nth-child(6){transition-delay:2.4s}.flow.js.go>:nth-child(7){transition-delay:2.7s}}
 #build .card{display:flex;flex-direction:column}#build .card p{flex:1}#build .card .btn{margin-top:20px;align-self:flex-start}
+/* One-off spacing and layout, by value. mtN / mbN: margin-top / margin-bottom only. tN: margin N 0 0 (top only, other sides 0).
+   rowN: a flex row with an N px gap. */
+.m0{margin:0}.t2{margin:2px 0 0}.t6{margin:6px 0 0}.t8{margin:8px 0 0}.t10{margin:10px 0 0}.t12{margin:12px 0 0}.t14{margin:14px 0 0}.t16{margin:16px 0 0}.t22{margin:22px 0 0}
+.t10b4{margin:10px 0 4px}.t12b4{margin:12px 0 4px}.t14b2{margin:14px 0 2px}.b4{margin:0 0 4px}.my14{margin:14px 0}
+.mt3{margin-top:3px}.mt8{margin-top:8px}.mt10{margin-top:10px}.mt12{margin-top:12px}.mt14{margin-top:14px}.mt16{margin-top:16px}.mt18{margin-top:18px}.mt20{margin-top:20px}.mt28{margin-top:28px}
+.mb12{margin-bottom:12px}.mb16{margin-bottom:16px}.mb18{margin-bottom:18px}.mb48{margin-bottom:48px}.pb12{padding-bottom:12px}.pl18{padding-left:18px}
+.fs17{font-size:17px}.fs22{font-size:22px}.fs24{font-size:24px}.fs26{font-size:26px}.fw400{font-weight:400}.fw500{font-weight:500}.left{text-align:left}
+.c-ok{color:var(--ok)}.c-warn{color:var(--warn)}.bt{border-top:1px solid var(--line)}.h32{height:32px}.pointer{cursor:pointer}
+.w340{max-width:340px;width:100%}.w420{max-width:420px}.w440{max-width:440px}.w940{max-width:940px;margin:0 auto}.w980{max-width:980px;margin:0 auto}.center-b18{margin:0 auto 18px}
+.row6,.row8,.row10,.row12,.row14{display:flex}.row6{gap:6px}.row8{gap:8px}.row10{gap:10px}.row12{gap:12px}.row14{gap:14px}
+.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.items-start{align-items:flex-start}.justify-center{justify-content:center}.grow240{flex:1;min-width:240px}
+.bar{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}.split{align-items:start;grid-template-columns:1fr 1.25fr}
+.inset{text-align:left;background:var(--surface-2);box-shadow:none;margin:20px 0}.mailbody{white-space:pre-wrap;font:inherit;font-size:14px;margin:8px 0 0}

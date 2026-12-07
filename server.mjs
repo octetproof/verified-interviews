@@ -556,7 +556,7 @@ async function handle(req, res) {
     if ((p = m(/^\/book\/([\w-]+)$/))) {
       const r = store.recruiter((x) => x.slug === p[1] && x.setUp);
       if (!r) return notFound(res, 'This booking link is not valid.');
-      if (limited(req, 'book', 20)) return send(res, 429, ui.messagePage('Slow down', 'Too many bookings from here. Try again in a few minutes.', site));
+      if (limited(req, 'book', 20)) return send(res, 429, ui.messagePage('Too many bookings', 'Too many bookings from here. Try again in a few minutes.', site));
       const f = await form(req);
       const slot = (await slotsFor(r)).find((s) => s.start === f.get('start'));
       const name = f.get('name')?.trim().slice(0, 100);

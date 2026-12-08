@@ -104,10 +104,9 @@ details summary{cursor:pointer;color:var(--ink-2);font-size:13px}pre.raw{white-s
 .hero{padding:72px 0 48px;display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}@media (max-width:900px){.hero{grid-template-columns:1fr;padding-top:40px}}
 .hero h1{margin-bottom:18px}@media (max-width:640px){.hero h1{font-size:36px}}
 .hero p.lead{font-size:18px;color:var(--ink-2);max-width:540px}
-.eyebrow{display:inline-flex;align-items:center;font-weight:600;border-radius:999px;margin-bottom:18px}
 .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
 .how{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0 48px}@media (max-width:820px){.how{grid-template-columns:1fr}}
-.how .card{padding:22px}.how .n{margin-bottom:8px}
+.how .card{padding:22px}
 .why{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 28px;margin:16px 0 24px}@media (max-width:820px){.why{grid-template-columns:1fr}}
 .why>div{display:flex;gap:12px}.why svg{flex:none;margin-top:3px;color:var(--ok)}
 footer.foot{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--ink-3);margin-top:40px}
@@ -133,8 +132,8 @@ button.link:hover{background:none;text-decoration:underline;filter:none}
 :root{--bg:#12100e;--surface:#1a1815;--surface-2:#23201c;--ink:#f5f1ea;--ink-2:#c3bcaf;--ink-3:#8a8478;--line:rgba(245,241,234,.10);--brand:#5ca6cd;--brand-2:#7db8d8;--brand-ink:#12100e;--brand-soft:rgba(92,166,205,.12);--ok:#b9d12c;--ok-soft:rgba(160,184,10,.14);--bad:#f07a6e;--bad-soft:rgba(207,47,30,.18);--warn:#f9cf80;--warn-soft:rgba(249,207,128,.10);--focus:#5ca6cd;--shadow:0 1px 0 rgba(0,0,0,.3);--radius:2px;--display-f:"IBM Plex Mono",ui-monospace,monospace;--mono-f:"JetBrains Mono",ui-monospace,monospace;--body-f:"Stack Sans Text","Inter",sans-serif}
 body{font-family:var(--body-f);background:#12100e;background-image:linear-gradient(rgba(245,241,234,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(245,241,234,.025) 1px,transparent 1px);background-size:60px 60px}
 h1,h2,.hero h1{font-family:var(--display-f);font-weight:400;letter-spacing:-.025em}.hero h1{font-size:clamp(40px,6vw,72px);line-height:1}
-.f,.how .n,.kv dt,.stat .small,.dow,.datebox span,.eyebrow,.nav a,footer.foot,.pill,.seg label{font-family:var(--mono-f);text-transform:uppercase;letter-spacing:.18em;font-size:10.5px}
-.f,.kv dt,.stat .small,.how .n{color:var(--ink-3);font-weight:500}
+.f,.kv dt,.stat .small,.dow,.datebox span,.nav a,footer.foot,.pill,.seg label{font-family:var(--mono-f);text-transform:uppercase;letter-spacing:.18em;font-size:10.5px}
+.f,.kv dt,.stat .small{color:var(--ink-3);font-weight:500}
 button,.btn{border-radius:2px;font-family:var(--mono-f);text-transform:uppercase;letter-spacing:.16em;font-size:11px;font-weight:500;background:linear-gradient(90deg,#645139 0%,#5ca6cd 100%);color:#f5f1ea}
 button:hover,.btn:hover{background:linear-gradient(90deg,#645139 0%,#5ca6cd 100%);filter:brightness(.92)}
 /* Light text on the surface gradient: a faint shadow keeps it readable over the light blue end */
@@ -155,7 +154,6 @@ input,select{border-radius:2px;background:#15130f}.prefix{border-radius:2px}
 .top{background:rgba(18,16,14,.86)}.logo{font-family:var(--display-f);font-weight:400;font-size:18px;letter-spacing:-.01em}
 .logo svg path:first-child{fill:#f9cf80}.logo svg path:last-child{stroke:#12100e}
 .nav a{border-radius:2px}.nav a.on{background:transparent;color:var(--ink);box-shadow:inset 0 -2px 0 var(--brand)}
-.eyebrow{background:transparent;color:var(--ink-2);padding:0;gap:12px}.eyebrow svg{display:none}.eyebrow::before{content:"";width:44px;height:2px;background:linear-gradient(90deg,#645139 0%,#5ca6cd 100%)}
 .banner{border-radius:2px}
 /* Notices: plain text on the card colour, with the meaning in a thin bar on the left (tinted text on a tint was hard to read) */
 .banner,.banner.info,.banner.ok,.mock{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-left:2px solid var(--warn)}

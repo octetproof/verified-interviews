@@ -21,8 +21,8 @@ its user abroad fails.
   with the camera, nothing to install). A recruiter can turn on "Require the Octet Location app" in their settings:
   their candidates then prove the phone's country with the app, hardware-attested. The booking page and invite say so.
 - **Join:** a QR code that refreshes every 60 s and works once; the phone page runs Octet's check; on a pass the
-  computer goes straight into a Meet room created at that moment (open to anyone with the link, if Google allows it for
-  the account). A join window (15 min before to 10 min after the start), a setup test, and clear failure messages.
+  computer opens a Meet room created at that moment. The room is restricted: everyone except the recruiter asks to join,
+  including the candidate, so a forwarded Meet link or dial-in number doesn't get anyone in. A join window (15 min before to 10 min after the start), a setup test, and clear failure messages.
 - **Proof timeline per interview:** each check (both devices' country, confidence, VPN flag), when the candidate was
   sent into the call, and when people actually joined the Meet call according to Google, with the gap since the
   passing check. **Signed receipts:** Octet's signed verdicts, verified against Octet's published keys, for anyone to

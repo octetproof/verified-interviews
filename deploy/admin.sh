@@ -154,8 +154,8 @@ EOF
   deploys) journalctl -u verified-interviews-update --no-pager -n 40 ;;
   update)
     # Pull the latest code, then re-run the full setup from it (picks up changes to the setup itself).
-    /usr/local/sbin/verified-interviews-update || true
-    REPO_URL="$REPO_URL" REPO_REF="$REPO_REF" bash "$APP/deploy/setup.sh" "$APP_HOST"
+    /usr/local/sbin/verified-interviews-update
+    REPO_URL="$REPO_URL" REPO_REF="$REPO_REF" AUTO_UPDATE="${AUTO_UPDATE:-$(systemctl is-enabled --quiet verified-interviews-update.timer && echo 1 || echo 0)}" bash "$APP/deploy/setup.sh" "$APP_HOST"
     ;;
   *) sed -n '3,11p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac

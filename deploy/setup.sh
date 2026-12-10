@@ -3,7 +3,7 @@
 #
 #   sudo bash setup.sh interviews.octetproof.com          (from a copy of this file, e.g. scp'd to the server)
 #
-# The code comes from REPO_URL (default: Octet's private repo over SSH). For a private repo the script makes a read-only
+# The code comes from REPO_URL (default: Octet's public repo over HTTPS). For a private repo the script makes a read-only
 # deploy key, prints it, and waits while it's added under the repository's Settings > Deploy keys. A public repo can
 # use its https address instead: sudo REPO_URL=https://github.com/<org>/verified-interviews.git bash setup.sh ...
 #
@@ -28,7 +28,7 @@ set -euo pipefail
 
 APP_HOST="${1:-${APP_HOST:-}}"
 EDGE_HOST="${EDGE_HOST:-edge.$APP_HOST}"
-REPO_URL="${REPO_URL:-git@github.com:octetproof/verified-interviews.git}"
+REPO_URL="${REPO_URL:-https://github.com/octetproof/verified-interviews.git}"
 REPO_REF="${REPO_REF:-main}"   # the branch the server runs, and auto-updates from
 AUTO_UPDATE="${AUTO_UPDATE:-1}" # 1: pick up new commits on that branch every 2 minutes (0: only on 'verified-interviews update')
 NODE_MAJOR="${NODE_MAJOR:-24}" # Node.js LTS line: the newest release in it is installed, checksum-verified
@@ -97,6 +97,10 @@ id vi >/dev/null 2>&1 || useradd --system --home-dir "$DATA" --shell /usr/sbin/n
 id octet-edge >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin octet-edge
 install -d -m 0750 -o vi -g vi "$DATA"
 install -d -m 0750 -o root -g vi "$CONF"
+# systemd reads EnvironmentFile as root; the app does not need filesystem access to edge credentials.
+for f in "$CONF/app.env" "$CONF/edge.env"; do
+  if [ -f "$f" ]; then chown root:root "$f" && chmod 0600 "$f"; fi
+done
 install -d -m 0750 -o root -g octet-edge "$EDGE_CONF" "$EDGE_CONF/tls"
 # Private repositories over SSH: a read-only deploy key that never leaves this server.
 if [[ "$REPO_URL" == git@* || "$REPO_URL" == ssh://* ]]; then
@@ -126,7 +130,9 @@ case "$(uname -m)" in x86_64) EDGE_BIN=octet-edge-linux-amd64 ;; aarch64) EDGE_B
 TMP=$(mktemp -d)
 (cd "$TMP" && curl -fsSLO "$REL/$EDGE_BIN" && curl -fsSLO "$REL/SHA256SUMS" &&
   curl -fsSLO "$REL/octet-collector.js" && curl -fsSLO "$REL/octet-collector.js.sri" &&
-  grep -E " \*?($EDGE_BIN|octet-collector.js)\$" SHA256SUMS | sha256sum -c - >/dev/null) || die "Octet release download failed"
+  for asset in "$EDGE_BIN" octet-collector.js; do
+    awk -v f="$asset" '($2 == f || $2 == "*" f) {print; n++} END {if (n != 1) exit 1}' SHA256SUMS | sha256sum -c - >/dev/null || exit 1
+  done) || die "Octet release download failed"
 install -m 0755 "$TMP/$EDGE_BIN" /usr/local/bin/octet-edge
 echo "octet-edge $EDGE_VERSION sha256 $(sha256sum /usr/local/bin/octet-edge | cut -d' ' -f1)" | tee "$EDGE_CONF/VERSION"
 install -d -m 0755 "$CONF/collector"
@@ -211,7 +217,7 @@ Wants=network-online.target
 User=vi
 Group=vi
 WorkingDirectory=$APP
-# Our non-secret settings first, then Octet's secrets (app.env), which win if a name appears in both.
+# App settings and generated secrets first, then Octet's credentials (app.env), which win if a name appears in both.
 EnvironmentFile=$CONF/app.config.env
 EnvironmentFile=-$CONF/app.env
 ExecStart=$(command -v node) server.mjs
@@ -229,7 +235,7 @@ EOF
 SECRET=$(sed -n 's/^SESSION_SECRET=//p' "$CONF/app.config.env" 2>/dev/null || true)
 USERKEY=$(sed -n 's/^LFA_USER_KEY=//p' "$CONF/app.config.env" 2>/dev/null || true)
 (umask 027 && cat >"$CONF/app.config.env" <<EOF
-# Written by setup.sh (re-written on every run). Octet's secrets are in app.env, not here.
+# Contains the session signing secret and LFA user key. Keep private.
 PORT=3001
 HOSTED=1
 PUBLIC_URL=https://$APP_HOST
@@ -259,6 +265,7 @@ EDGE_HOST=$EDGE_HOST
 EDGE_PORT=$EDGE_PORT
 REPO_URL=$REPO_URL
 REPO_REF=$REPO_REF
+AUTO_UPDATE=$AUTO_UPDATE
 APP=$APP
 EOF
 
@@ -269,7 +276,7 @@ cat >/usr/local/sbin/verified-interviews-update <<EOF
 set -uo pipefail
 cd $CHECKOUT || exit 1
 [ -f $CONF/deploy_key ] && export GIT_SSH_COMMAND="ssh -i $CONF/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
-git fetch --quiet --depth 1 origin $REPO_REF || exit 0
+git fetch --quiet --depth 1 origin $REPO_REF || exit 1
 new=\$(git rev-parse FETCH_HEAD); old=\$(git rev-parse HEAD)
 [ "\$new" = "\$old" ] && exit 0
 echo "updating \$old -> \$new"

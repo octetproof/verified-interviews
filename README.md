@@ -39,10 +39,10 @@ cd verified-interviews
 ./local.sh stop
 ```
 
-Sign in at http://localhost:3001 (always localhost, even with `phone`). With a Google client JSON in your Downloads
-(`client_secret_*.json`, a Web application client with redirect URI `http://localhost:3001/auth/google/callback`),
-sign-in is Google's, and invites and Meet rooms are real. Without one, sign in with a name and email: invites go to an
-outbox and the call is a stand-in page.
+Sign in at http://localhost:3001 (always localhost, even with `phone`). To use Google, save a Web application OAuth
+client JSON (redirect URI `http://localhost:3001/auth/google/callback`) as `.local/google-client.json`, or set
+`GOOGLE_CLIENT_FILE` to its path. Then sign-in is Google's, and invites and Meet rooms are real. Without one, sign in
+with a name and email: invites go to an outbox and the call is a stand-in page.
 
 For the real phone check with the Octet Location app, put Octet's LFA test client in `.local/lfa.env` (two lines,
 `LFA_CLIENT_ID=...` and `LFA_CLIENT_SECRET=...`; Octet registers `http://localhost:3001/auth/lfa/callback` for it). It

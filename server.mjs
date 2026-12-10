@@ -7,7 +7,7 @@
 //   Locally: ./local.sh (see README). On a server: deploy/setup.sh.
 //   Env: PORT, PUBLIC_URL, OCTET_EDGE_URL, OCTET_READ_TOKEN, COLLECTOR_DIR, DATA_FILE, GOOGLE_CLIENT_FILE,
 //        GOOGLE_REDIRECT_URI, SESSION_SECRET, HOSTED=1 (public server), MOCK_OCTET=1 (rehearsal), EDGE_PROXY=1 (tunnel),
-//        CSP_ENFORCE=1 (enforce the Content-Security-Policy; otherwise report only)
+//        CSP_ENFORCE=1 (enforce Content Security Policy, the hosted default) or 0 (report only)
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { sessions } from './lib/auth.mjs';
@@ -26,12 +26,20 @@ import * as ui from './lib/ui.mjs';
 const env = process.env;
 const PORT = Number(env.PORT ?? 3001);
 const PUBLIC_URL = (env.PUBLIC_URL ?? `http://localhost:${PORT}`).replace(/\/$/, '');
-const HOSTED = Boolean(env.HOSTED);
-const MOCK = Boolean(env.MOCK_OCTET);
+const flag = (name) => {
+  if (!['0', '1', '', undefined].includes(env[name])) throw new Error(`Invalid ${name}: use 0 or 1`);
+  return env[name] === '1';
+};
+const HOSTED = flag('HOSTED');
+const MOCK = flag('MOCK_OCTET');
+const EDGE_PROXY = flag('EDGE_PROXY');
+const DEV_LOGIN = flag('DEV_LOGIN');
+if (HOSTED && (MOCK || DEV_LOGIN || EDGE_PROXY || env.GOOGLE_TEST_BASE))
+  throw new Error('Local test settings are enabled on a hosted server');
+if (HOSTED && new URL(PUBLIC_URL).protocol !== 'https:') throw new Error('Hosted PUBLIC_URL must use HTTPS');
 const EDGE = env.OCTET_EDGE_URL ?? '';
 if (!MOCK && !EDGE) throw new Error('OCTET_EDGE_URL is not set (or run with MOCK_OCTET=1)');
 // EDGE_PROXY=1: browsers reach Octet's edge through this app at /edge, so one tunnel address serves both (local only).
-const EDGE_PROXY = Boolean(env.EDGE_PROXY);
 const EDGE_FOR_BROWSERS = EDGE_PROXY ? `${PUBLIC_URL}/edge` : EDGE;
 
 const octet = MOCK ? mockOctet() : realOctet(env.OCTET_READ_TOKEN);
@@ -58,7 +66,7 @@ const google = googleApp({
 });
 const auth = sessions(env.SESSION_SECRET || store.data.secret, { secure: HOSTED });
 // Without Google (local rehearsals), recruiters sign in with just a name and email. Never on a public server.
-const LOCAL_SIGNIN = !HOSTED && (!google.configured || Boolean(env.DEV_LOGIN));
+const LOCAL_SIGNIN = !HOSTED && (!google.configured || DEV_LOGIN);
 // The phone check is Octet Browser on the phone (scan a QR code, no app). Recruiters can also require Octet LFA, the
 // Octet Location app (hardware-attested), when its client is configured: needsApp(recruiter).
 // The candidate id key: LFA_USER_KEY on a server (setup.sh), else the session secret (local runs keep it in data.json).
@@ -74,11 +82,13 @@ const site = {
   lfa: Boolean(LFA),
 };
 /** This recruiter's interviews need the Octet Location app (LFA) for the phone check. */
-const needsApp = (r) => Boolean(LFA && r?.requireApp);
+const needsApp = (r) => Boolean(r?.requireApp);
 
 // Retention: bookings (with their checks and Octet's signed verdicts) and outbox messages are deleted this many days
 // after the interview, as the privacy page says. Runs at startup and every 6 hours.
 const RETENTION_DAYS = Number(env.RETENTION_DAYS ?? 90);
+if (!Number.isSafeInteger(RETENTION_DAYS) || RETENTION_DAYS < 1)
+  throw new Error('RETENTION_DAYS must be a positive integer');
 function purgeOld() {
   const cutoff = Date.now() - RETENTION_DAYS * 864e5;
   const before = { bookings: store.data.bookings.length, outbox: store.data.outbox.length };
@@ -119,6 +129,7 @@ const ctx = {
     collectorTag,
     ZONES,
     LOCAL_SIGNIN,
+    localOrigin: `http://localhost:${PORT}`,
     MOCK,
   },
 };
@@ -155,10 +166,11 @@ async function handle(req, res) {
 
 createServer((req, res) =>
   handle(req, res).catch((err) => {
+    if (err.status === 413) return json(res, { error: 'Request body too large.' }, 413);
     console.error(err);
     if (!res.headersSent) json(res, { error: 'Something went wrong. Try again.' }, 500);
   }),
-).listen(PORT, () =>
+).listen(PORT, '127.0.0.1', () =>
   console.log(
     `Verified Interviews on ${PUBLIC_URL}${MOCK ? ' (MOCK OCTET)' : ''}${HOSTED ? ' (hosted)' : ''}${LFA ? ', Octet LFA available to recruiters' : ''}`,
   ),

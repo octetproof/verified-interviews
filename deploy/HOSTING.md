@@ -1,14 +1,13 @@
 # Hosting Verified Interviews
 
-What the team hosting it (Octet) sets up, and how. Everything runs on one small server. No secrets are ever sent to
-anyone: they're typed into the server's terminal or pasted into the Octet and Google consoles.
+What the team hosting it (Octet) sets up, and how. Everything runs on one small server. Keep provider credentials in root-owned files on the host (mode 0600). Store backups with restricted access.
 
 ## Who owns what
 
 | Part | Owner | What it means |
 | --- | --- | --- |
-| The code repository | Octet (e.g. `octetproof/verified-interviews`), with the front-end owner as a collaborator | The front-end owner opens pull requests; Octet reviews and merges. `.github/CODEOWNERS` can let the front-end owner approve front-end-only changes alone. |
-| Front end: look, landing page, page wording and layout, images, video | Front-end owner | `public/` (merged without review) and `lib/ui/` (Octet reviews: it runs inside the server). See `FRONTEND.md`. Merged changes go live by themselves. |
+| The code repository | Octet (e.g. `octetproof/verified-interviews`), with the front-end owner as a collaborator | The front-end owner opens pull requests; Octet reviews and merges. Enable required code-owner approval on the production branch. |
+| Front end: look, landing page, page wording and layout, images, video | Front-end owner | Octet reviews both `public/` and `lib/ui/`. Static content runs on the same origin as recruiter sessions. See `FRONTEND.md`. Merged changes go live by themselves. |
 | Back end: location checks, Google, sessions, data | Octet reviews | `server.mjs` and `lib/`. |
 | The server, domain and DNS | Octet | Rented and paid for by Octet; only Octet has a login. |
 | Octet licence, edge certificate, signing key, read token | Octet | Entered on the server by someone at Octet. |
@@ -18,16 +17,9 @@ anyone: they're typed into the server's terminal or pasted into the Octet and Go
 
 ## Deploying from Octet's repository
 
-Run setup with the repository's address:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/<org>/verified-interviews/main/deploy/setup.sh \
-  | sudo REPO_URL=https://github.com/<org>/verified-interviews.git bash -s -- interviews.<domain>
-```
-
-For a private repository, use its SSH address instead (`REPO_URL=git@github.com:<org>/verified-interviews.git`) and run
-the downloaded script from a copy rather than the raw URL (raw URLs of private repos need a login): setup makes a
-read-only deploy key, prints it, and waits while it's added under the repository's Settings > Deploy keys.
+Review the installer at the commit you intend to deploy. On the server, copy that reviewed script locally and run
+`sudo bash setup.sh interviews.example.com`. It clones the public repository over HTTPS. Set `REPO_URL` and
+`REPO_REF` to select another repository and branch. For a private repository, setup supports a read-only SSH deploy key.
 
 The server then follows `main`: every merge goes live within about two minutes, with a compile check and an automatic
 rollback if the new version doesn't start (`sudo verified-interviews deploys` shows the history). To deploy only by
@@ -37,7 +29,7 @@ hand instead, run setup with `AUTO_UPDATE=0` and use `sudo verified-interviews u
 
 | What | Details | Cost |
 | --- | --- | --- |
-| A server | Ubuntu 24.04, 2 GB RAM, public IPv4, US region (e.g. Hetzner CX22, DigitalOcean basic). Firewall: inbound TCP 22, 80, 443, 8443 | ~$5–12/month |
+| A server | Ubuntu 24.04, 2 GB RAM, public IPv4, region consistent with your privacy notice (e.g. Hetzner or DigitalOcean). Firewall: inbound TCP 22, 80, 443, 8443 | ~$5–12/month |
 | Two DNS records | `A interviews.<domain>` and `A edge.interviews.<domain>`, both → the server's IP. No CDN or proxy in front (Octet's edge must see visitors' real connections) | Free |
 | Octet Browser licence | Its portal is used for the edge certificate, signing key, read token and allowed origin | Existing |
 | A Google Cloud project | Owned by the company (not a person): Calendar API, Meet REST API, sign-in. See below | Free |
@@ -47,7 +39,7 @@ hand instead, run setup with `AUTO_UPDATE=0` and use `sudo verified-interviews u
 
 1. **DNS:** A records (and AAAA, if the server has IPv6) for `interviews.<domain>` and `edge.interviews.<domain>`, pointing
    at the server. Wait until `dig +short interviews.<domain>` shows its IP.
-2. **Octet's settings on the server** (Octet does this; nobody else sees them):
+2. **Octet's settings on the server.** Create both credential files as root with mode 0600. systemd reads them for the relevant service.
    - `/etc/verified-interviews/edge.env`: `OCTET_URL=https://geo.octetproof.com`, `LICENSE=...`,
      `ALLOWED_ORIGIN=https://interviews.<domain>`, `PORT=8443`
    - `/etc/verified-interviews/app.env`: `OCTET_READ_TOKEN`, `LFA_ISSUER`, `LFA_CLIENT_ID`, `LFA_CLIENT_SECRET`,
@@ -124,6 +116,17 @@ If the app still has access, Google skips the consent screen and the video can't
 6. **Cancel (`calendar.events.owned`).** Cancel the interview and show the event gone from Google Calendar.
 
 Three or four minutes is enough. A caption or a spoken line naming the permission at each step speeds up the review.
+
+## Deployment checks
+
+Turn on "Require review from Code Owners" and the `check` job for `main`. The landing page runs on the same site as
+recruiters' sessions, so a change to it can run code there. The app only listens on 127.0.0.1 (Caddy is in front), and
+it won't start on a hosted server with any local test setting. Hosted servers enforce the Content-Security-Policy by
+default; set `CSP_ENFORCE=0` only while diagnosing a blocked request.
+
+Before real interviews, try one join with the browser phone check, one with the Octet Location app, and one that should
+fail. Check the emailed invite holds only the Verified Interviews link, and that opening it in a fresh browser starts a
+new check. Keep credentials and candidate data out of commits and logs.
 
 ## Data and operations
 

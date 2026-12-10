@@ -39,7 +39,7 @@ if [ "${1:-}" = stop ]; then stop && echo stopped; exit 0; fi
 REHEARSAL=; PHONE=; WATCH=
 for a in ${@+"$@"}; do case "$a" in rehearsal) REHEARSAL=1 ;; phone) PHONE=1 ;; dev) REHEARSAL=1 WATCH=1 ;; *) die "unknown option: $a" ;; esac; done
 
-command -v node >/dev/null || die "Install Node.js 18 or later first: https://nodejs.org"
+command -v node >/dev/null || die "Install Node.js 22 or later first: https://nodejs.org"
 [ -d node_modules ] || npm ci --ignore-scripts --no-audit --no-fund --silent
 stop
 
@@ -70,7 +70,7 @@ fi
 #   LFA_CLIENT_ID=...
 #   LFA_CLIENT_SECRET=...
 # Octet registers its callback as http://localhost:3001/auth/lfa/callback. LFA_ISSUER defaults to factor.octetproof.com.
-if [ -f "$STATE/lfa.env" ]; then
+if [ -z "$WATCH" ] && [ -f "$STATE/lfa.env" ]; then
   chmod 600 "$STATE/lfa.env"
   LFA_ID=$(sed -n 's/^LFA_CLIENT_ID=//p' "$STATE/lfa.env" | tr -d '\r' | tail -1)
   LFA_SECRET=$(sed -n 's/^LFA_CLIENT_SECRET=//p' "$STATE/lfa.env" | tr -d '\r' | tail -1)
@@ -84,28 +84,27 @@ else
   echo "(No .local/lfa.env: the phone check is Octet Browser on the phone, or pretend in rehearsal.)"
 fi
 
-# Google: the OAuth client JSON downloaded from Google Cloud (client_secret_*.json), picked up from Downloads once.
-if [ ! -f "$STATE/google-client.json" ]; then
-  F=$(ls -t "$HOME"/Downloads/client_secret_*.json 2>/dev/null | head -1 || true)
-  if [ -n "$F" ]; then
-    (umask 077 && cp "$F" "$STATE/google-client.json")
-    echo "Using the Google client from $F (copied into verified-interviews/.local/; you can delete the download)."
-  fi
-fi
-if [ -f "$STATE/google-client.json" ]; then
+# Use only the Google OAuth client selected for this app. Front-end development always uses stand-ins.
+GOOGLE_FILE="${GOOGLE_CLIENT_FILE:-$STATE/google-client.json}"
+if [ -z "$WATCH" ] && [ -f "$GOOGLE_FILE" ]; then
   node -e "
     const c = JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8')).web;
     if (!c) { console.error('That Google client is not a Web application client. Create a Web application client.'); process.exit(1); }
     const want = 'http://localhost:$PORT/auth/google/callback';
     if (!(c.redirect_uris || []).includes(want)) console.log('Warning: the Google client does not list the redirect URI ' + want + '. Add it under Clients in Google Cloud, or sign-in will fail.');
-  " "$STATE/google-client.json" || die "fix the Google client, delete verified-interviews/.local/google-client.json, and run again"
-  APP_ENV+=(GOOGLE_CLIENT_FILE="$STATE/google-client.json")
+  " "$GOOGLE_FILE" || die "fix the Google client, delete verified-interviews/.local/google-client.json, and run again"
+  APP_ENV+=(GOOGLE_CLIENT_FILE="$GOOGLE_FILE")
 else
-  echo "(No Google client found in Downloads: invites go to the Outbox and the call is a stand-in page.)"
+  echo "(No Google client selected: invites go to the Outbox and the call is a stand-in page.)"
 fi
 
 start_app() {
-  (PORT=$PORT DATA_FILE="$STATE/data.json" "$@" ${APP_ENV[@]+"${APP_ENV[@]}"} nohup node ${WATCH:+--watch-path=lib --watch-path=server.mjs} server.mjs >"$STATE/app.log" 2>&1 & echo $! >"$STATE/app.pid")
+  local db="$STATE/data.json"
+  if [ -n "$WATCH" ]; then
+    db="$STATE/dev-data.json"
+    APP_ENV+=(GOOGLE_CLIENT_FILE= GOOGLE_CLIENT_ID= GOOGLE_CLIENT_SECRET= LFA_ISSUER=)
+  fi
+  (PORT=$PORT DATA_FILE="$db" "$@" ${APP_ENV[@]+"${APP_ENV[@]}"} nohup node ${WATCH:+--watch-path=lib --watch-path=server.mjs} server.mjs >"$STATE/app.log" 2>&1 & echo $! >"$STATE/app.pid")
   sleep 2
   curl -fsS -o /dev/null "http://localhost:$PORT/" || { tail -20 "$STATE/app.log"; die "the app did not start (log above)"; }
 }
@@ -154,7 +153,7 @@ if [ -n "$PHONE" ]; then
   echo "  It changes every time you run ./local.sh phone, and old booking links stop working."
 fi
 cat <<EOF
-  1. Sign in on http://localhost:$PORT (with Google if its client JSON was found; always localhost, even with
+  1. Sign in on http://localhost:$PORT (with Google if its client JSON was selected; always localhost, even with
      "phone"), then set up your booking link. Anyone else who signs in gets their own.
   2. Open your booking link (shown on the Interviews page) and book a time as the candidate.
   3. On the interview's page, "Let them join now" skips the wait until 15 minutes before the start.

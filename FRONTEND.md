@@ -28,7 +28,7 @@ Tools, then the phone icon).
 
 - Keep element `id`s that scripts use (`go`, `amount`, `link`, `copy`, `grid`, `times`, `form`, `start`, `body`, `st1`
   to `st3`, `pretend-*`, `run`), and the form field `name`s: the pages' scripts and the server rely on them.
-- Anything shown inside `${...}` comes from the app; wrap any value from a user in `esc(...)` (already done everywhere).
+- Use `esc(value)` for HTML text and quoted attributes, `json(value)` for data in inline scripts, and `textContent` for text inserted in the browser. Only link to trusted URL schemes.
 - Colours: use the CSS variables at the top of the Night section (`--bg`, `--surface`, `--ink`, `--brand`, `--ok`,
   `--bad`, ...) rather than new hex values, so the pages stay consistent.
 - Fonts are open-source (IBM Plex Mono for headings, Stack Sans Text, JetBrains Mono) and served by the app from

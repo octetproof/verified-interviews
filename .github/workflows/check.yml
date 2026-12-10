@@ -4,15 +4,21 @@ on:
   pull_request:
   push:
     branches: [main]
+permissions:
+  contents: read
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: npm ci
+      - run: node scripts/check-secrets.mjs
+      - run: npm ci --ignore-scripts
       - run: for f in server.mjs lib/*.mjs lib/*/*.mjs scripts/*.mjs; do node --check "$f"; done
+      - run: npm audit --omit=dev --audit-level=high
       - run: npm test
       - run: npm run format:check

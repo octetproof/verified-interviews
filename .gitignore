@@ -1,2 +1,13 @@
 node_modules/
 .local/
+# Local provider credentials, signing material and database exports
+.env
+.env.*
+*.env
+*.pem
+*.key
+*.p12
+client_secret*.json
+google-client.json
+data.json
+data.json.tmp

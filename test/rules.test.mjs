@@ -3,7 +3,13 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { evaluate, policyText, precheckComputer } from '../lib/rules.mjs';
 
-const at = (country, confidence = 0.9, alarm = 'none') => ({ country, confidence, alarm });
+let device = 0;
+const at = (country, confidence = 0.9, alarm = 'none') => ({
+  country,
+  confidence,
+  alarm,
+  deviceKey: `browser-${++device}`,
+});
 const US = { mode: 'allow', countries: ['US'] };
 const NOT_IRAN = { mode: 'block', countries: ['IR'] };
 
@@ -49,4 +55,23 @@ test('the policy reads as plain words', () => {
   assert.equal(policyText(US), 'Only from United States');
   assert.equal(policyText({ mode: 'block', countries: [] }), 'Anywhere');
   assert.equal(policyText({ mode: 'allow', countries: [] }), 'No countries allowed yet');
+});
+
+test('the same browser key on both devices fails; a missing key passes with a flag', () => {
+  const laptop = at('US');
+  assert.equal(evaluate(laptop, laptop, US).reason, 'same-browser');
+  const missing = evaluate({ ...at('US'), deviceKey: undefined }, laptop, US);
+  assert.equal(missing.pass, true);
+  assert.equal(missing.twoBrowsersUnconfirmed, true);
+  assert.equal(evaluate(at('US'), at('US'), US).twoBrowsersUnconfirmed, undefined);
+  const lfa = evaluate({ ...at('US'), method: 'lfa', deviceKey: undefined }, laptop, US);
+  assert.equal(lfa.pass, true);
+  assert.equal(lfa.twoBrowsersUnconfirmed, undefined);
+});
+
+test('unknown country or malformed confidence stays indeterminate under a block list', () => {
+  for (const v of [at('ZZ'), at('not a country'), at('GB', 'high'), at('GB', 2), at('GB', NaN)]) {
+    assert.equal(evaluate(v, at('GB'), NOT_IRAN).pass, false);
+    assert.equal(precheckComputer(v, NOT_IRAN).pass, false);
+  }
 });

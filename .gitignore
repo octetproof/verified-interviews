@@ -11,3 +11,5 @@ client_secret*.json
 google-client.json
 data.json
 data.json.tmp
+pageloads.json
+pageloads.json.tmp

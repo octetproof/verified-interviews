@@ -10,12 +10,14 @@
 //        CSP_ENFORCE=1 (enforce Content Security Policy, the hosted default) or 0 (report only)
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { dirname, join } from 'node:path';
 import { sessions } from './lib/auth.mjs';
 import { google as googleApp } from './lib/google.mjs';
 import { http } from './lib/http.mjs';
 import { joins } from './lib/joins.mjs';
 import { lfaFromEnv } from './lib/lfa.mjs';
 import { mockOctet, realOctet } from './lib/octet.mjs';
+import { pageLoads } from './lib/pageloads.mjs';
 import { apiRoutes } from './lib/routes/api.mjs';
 import { candidateRoutes } from './lib/routes/candidate.mjs';
 import { publicRoutes } from './lib/routes/public.mjs';
@@ -48,7 +50,9 @@ const sri = MOCK ? null : readFileSync(`${env.COLLECTOR_DIR}/octet-collector.js.
 const collectorTag = MOCK
   ? ''
   : `<script src="/octet-collector.js" integrity="${ui.esc(sri)}" crossorigin="anonymous"></script>`;
-const store = openStore(env.DATA_FILE ?? new URL('./.local/data.json', import.meta.url).pathname);
+const DATA_FILE = env.DATA_FILE ?? new URL('./.local/data.json', import.meta.url).pathname;
+const store = openStore(DATA_FILE);
+const loads = pageLoads(join(dirname(DATA_FILE), 'pageloads.json'), { ownHost: new URL(PUBLIC_URL).hostname });
 // Google's OAuth client: GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET, or the JSON file downloaded from Google Cloud.
 const GOOGLE_CLIENT =
   env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
@@ -106,7 +110,8 @@ function purgeOld() {
   }
 }
 purgeOld();
-setInterval(purgeOld, 6 * 3600e3).unref();
+loads.purge();
+setInterval(() => (purgeOld(), loads.purge()), 6 * 3600e3).unref();
 
 const ZONES = ['UTC', ...(Intl.supportedValuesOf?.('timeZone') ?? [])];
 const web = http({ env, HOSTED, PUBLIC_URL, PORT, EDGE, EDGE_FOR_BROWSERS, EDGE_PROXY, ui, site });
@@ -160,7 +165,12 @@ async function handle(req, res) {
       ui.messagePage('Not allowed', 'This form came from another site. Go back to the app and try again.', site),
     );
   }
-  for (const area of areas) if (await area({ req, res, path, q, me, m, get, post })) return;
+  for (const area of areas) {
+    if (!(await area({ req, res, path, q, me, m, get, post }))) continue;
+    // Count pages that were shown, except to signed-in recruiters.
+    if (req.method === 'GET' && res.statusCode === 200 && !me) loads.count(path, req.headers);
+    return;
+  }
   notFound(res);
 }
 

@@ -132,6 +132,9 @@ new check. Keep credentials and candidate data out of commits and logs.
 
 - Data: `/var/lib/verified-interviews/data.json` (recruiters, bookings, Octet's signed verdicts, Google refresh
   tokens). Back it up; keep it private. Config and secrets: `/etc/verified-interviews/` and `/etc/octet-edge/`.
+- Page loads: `/var/lib/verified-interviews/pageloads.json` holds daily totals for the home, booking and join pages, by
+  referring site. No addresses, names or cookies. Signed-in recruiters and bots that identify themselves aren't counted.
+  To read them: `node /opt/verified-interviews-src/scripts/pageloads.mjs`.
 - Each join costs Octet verdicts (one for the phone, one for the computer). The app rate-limits joins and bookings per
   address.
 - The edge runs as its own user, without a proxy in front of it, on port 8443 with the edge hostname's certificate
